@@ -1,0 +1,24 @@
+{
+  "name": "haoan33.agy-notify",
+  "version": "2.0.1",
+  "type": "module",
+  "private": true,
+  "description": "Antigravity task completion, approval, and error notifications via interactive QQ Bot (session switching, chat, media, approvals) and Feishu/WeCom/DingTalk/Slack/Discord webhooks.",
+  "main": "index.mjs",
+  "license": "GPL-3.0-only",
+  "author": "HaoAn",
+  "homepage": "https://github.com/antigravity-dock-plugins-community/agy-notify",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/antigravity-dock-plugins-community/agy-notify.git"
+  },
+  "scripts": {
+    "start": "node index.mjs --daemon",
+    "stop": "node index.mjs --stop",
+    "package": "node scripts/package.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@tencent-connect/qqbot-nodejs": "^1.1.0"
+  }
+}

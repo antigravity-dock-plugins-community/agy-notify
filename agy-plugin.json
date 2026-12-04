@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "haoan33.agy-notify",
+  "name": "AGY Notify · QQ 遥控与群通知",
+  "version": "2.0.1",
+  "author": "HaoAn",
+  "description": "Antigravity task completion, approval, and error notifications via interactive QQ Bot (session switching, chat, media, approvals) and Feishu/WeCom/DingTalk/Slack/Discord webhooks.",
+  "categories": [
+    "utility",
+    "monitor"
+  ],
+  "homepage": "https://github.com/antigravity-dock-plugins-community/agy-notify",
+  "type": "node-cdp",
+  "command": "node",
+  "launchArgs": [
+    "plugins\\haoan33.agy-notify\\index.mjs",
+    "--daemon",
+    "--cdp-port",
+    "{CDP_PORT}"
+  ],
+  "attachArgs": [
+    "plugins\\haoan33.agy-notify\\index.mjs",
+    "--daemon",
+    "--cdp-port",
+    "{CDP_PORT}"
+  ],
+  "stopArgs": [
+    "plugins\\haoan33.agy-notify\\index.mjs",
+    "--stop"
+  ],
+  "healthUrl": "http://127.0.0.1:12490/health",
+  "processMatch": "haoan33.agy-notify\\index.mjs",
+  "enabled": true,
+  "autoAttach": true,
+  "hasSettings": true,
+  "settingsEntry": "settings.html"
+}

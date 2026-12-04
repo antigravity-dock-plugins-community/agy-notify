@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>AGY Notify 设置</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text-primary, #1f2328);
+      font-family: var(--font-sans, "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif);
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px;
+    }
+
+    /* 顶部状态与总开关卡 */
+    .hero-card {
+      background: var(--bg-surface, rgba(255, 255, 255, 0.78));
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.22));
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-primary, #1f2328);
+      margin: 0;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--text-muted, #656d76);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-subtle, rgba(128, 128, 128, 0.12));
+      color: var(--text-muted, #656d76);
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.22));
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+
+    .pill.ok {
+      background: var(--accent-soft, rgba(46, 160, 67, 0.14));
+      color: var(--ok, #1a7f37);
+      border-color: rgba(46, 160, 67, 0.25);
+    }
+
+    .pill.ok .pill-dot {
+      opacity: 1;
+    }
+
+    .pill.warn {
+      background: rgba(210, 153, 34, 0.14);
+      color: var(--warn, #9a6700);
+      border-color: rgba(210, 153, 34, 0.28);
+    }
+
+    /* 分页导航条 */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 12px;
+      background: var(--bg-subtle, rgba(128, 128, 128, 0.1));
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.18));
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted, #656d76);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary, #1f2328);
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.08));
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-surface, rgba(255, 255, 255, 0.92));
+      color: var(--accent, #7c6cf6);
+      border-color: var(--border-hairline, rgba(128, 128, 128, 0.22));
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 18% 0;
+      border-block-end: 2.5px solid var(--accent, #7c6cf6);
+      border-radius: 2px;
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent, #7c6cf6);
+      outline-offset: 2px;
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-subtle, rgba(128, 128, 128, 0.14));
+      color: var(--text-muted, #656d76);
+    }
+
+    .tab-btn[aria-selected="true"] .tab-badge {
+      background: var(--accent-soft, rgba(124, 108, 246, 0.14));
+      color: var(--accent, #7c6cf6);
+    }
+
+    /* 分页面板 */
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel[hidden] {
+      display: none !important;
+    }
+
+    /* 统一分组卡片 */
+    .card {
+      background: var(--bg-surface, rgba(255, 255, 255, 0.78));
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.22));
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      color: var(--text-primary, #1f2328);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted, #656d76);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+
+    /* 分组设置行（Apple/Linear 风格一体化列表，告别零碎小框） */
+    .setting-group {
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.2));
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.05));
+      overflow: hidden;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.16));
+    }
+
+    .setting-row:hover {
+      background: var(--bg-subtle, rgba(128, 128, 128, 0.06));
+    }
+
+    .setting-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary, #1f2328);
+      line-height: 1.4;
+    }
+
+    .setting-desc {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted, #656d76);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    /* 现代胶囊拨动开关（保留原生 checkbox 语义与 switch 属性） */
+    input[type="checkbox"].toggle-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 46px;
+      height: 26px;
+      margin: 0;
+      border-radius: 999px;
+      background: var(--bg-subtle, rgba(128, 128, 128, 0.28));
+      border: 1.5px solid var(--border-strong, rgba(128, 128, 128, 0.36));
+      cursor: pointer;
+      flex-shrink: 0;
+      accent-color: var(--accent, #7c6cf6);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    input[type="checkbox"].toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.26);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), width 140ms ease;
+    }
+
+    input[type="checkbox"].toggle-switch:active::after {
+      width: 23px;
+    }
+
+    input[type="checkbox"].toggle-switch:checked {
+      background: var(--accent, #7c6cf6);
+      border-color: var(--accent, #7c6cf6);
+    }
+
+    input[type="checkbox"].toggle-switch:checked::after {
+      transform: translateX(20px);
+    }
+
+    input[type="checkbox"].toggle-switch:checked:active::after {
+      transform: translateX(16px);
+    }
+
+    input[type="checkbox"].toggle-switch:focus-visible {
+      outline: 2.5px solid var(--accent, #7c6cf6);
+      outline-offset: 2px;
+    }
+
+    /* 场景高亮卡片 */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .scene-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.05));
+      border: 1.5px solid var(--border-hairline, rgba(128, 128, 128, 0.2));
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .scene-card:hover {
+      border-color: var(--border-strong, rgba(128, 128, 128, 0.36));
+    }
+
+    .scene-card:has(input:checked) {
+      border-color: var(--accent, #7c6cf6);
+      background: var(--accent-soft, rgba(124, 108, 246, 0.1));
+    }
+
+    .scene-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong, rgba(128, 128, 128, 0.42));
+      background: var(--bg-surface, rgba(255, 255, 255, 0.6));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .scene-check:checked {
+      background: var(--accent, #7c6cf6);
+      border-color: var(--accent, #7c6cf6);
+    }
+
+    .scene-check:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2.2px solid #ffffff;
+      border-bottom: 2.2px solid #ffffff;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .scene-check:focus-visible {
+      outline: 2.5px solid var(--accent, #7c6cf6);
+      outline-offset: 2px;
+    }
+
+    /* 表单与输入框 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label.lbl {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary, #1f2328);
+    }
+
+    .field-hint {
+      font-size: 12.5px;
+      color: var(--text-muted, #656d76);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong, rgba(128, 128, 128, 0.34));
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.08));
+      color: var(--text-primary, #1f2328);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="time"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent, #7c6cf6);
+      box-shadow: 0 0 0 3px var(--accent-soft, rgba(124, 108, 246, 0.16));
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row > input,
+    .row > select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 按钮体系 */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong, rgba(128, 128, 128, 0.32));
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.1));
+      color: var(--text-primary, #1f2328);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-subtle, rgba(128, 128, 128, 0.18));
+    }
+
+    button:focus-visible {
+      outline: 2.5px solid var(--accent, #7c6cf6);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--primary-bg, #7c6cf6);
+      color: var(--primary-text, #ffffff);
+      border-color: transparent;
+    }
+
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--primary-bg, #7c6cf6);
+    }
+
+    button.danger {
+      color: var(--danger, #cf222e);
+      border-color: rgba(207, 34, 46, 0.34);
+      background: rgba(207, 34, 46, 0.06);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(207, 34, 46, 0.12);
+    }
+
+    button.sm {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 提示卡、配对码与聊天预览气泡 */
+    .notice {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.22));
+      background: var(--bg-subtle, rgba(128, 128, 128, 0.08));
+      font-size: 13.5px;
+      color: var(--text-muted, #656d76);
+      line-height: 1.55;
+    }
+
+    .notice.warn-box {
+      border-color: rgba(210, 153, 34, 0.45);
+      background: rgba(210, 153, 34, 0.1);
+      color: var(--text-primary, #1f2328);
+    }
+
+    .notice.accent-box {
+      border-color: var(--accent, #7c6cf6);
+      background: var(--accent-soft, rgba(124, 108, 246, 0.1));
+      color: var(--text-primary, #1f2328);
+    }
+
+    .pair-code {
+      font-family: var(--font-mono, Consolas, monospace);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      color: var(--accent, #7c6cf6);
+      padding: 6px 14px;
+      border-radius: 9px;
+      background: var(--bg-surface, rgba(255, 255, 255, 0.72));
+      border: 1px solid var(--border-strong, rgba(128, 128, 128, 0.28));
+      display: inline-block;
+    }
+
+    .chat-preview {
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.24));
+      border-left: 4px solid var(--accent, #7c6cf6);
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.07));
+    }
+
+    .chat-preview-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted, #656d76);
+      margin-bottom: 6px;
+    }
+
+    .chat-preview pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-primary, #1f2328);
+    }
+
+    /* 列表项与折叠面板 */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.06));
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.18));
+    }
+
+    .list-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .list-meta strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .list-meta small {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted, #656d76);
+      margin-top: 1px;
+    }
+
+    details.fold-card {
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.2));
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.05));
+      padding: 11px 14px;
+    }
+
+    details.fold-card summary {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary, #1f2328);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    details.fold-card summary::-webkit-details-marker { display: none; }
+
+    details.fold-card summary::after {
+      content: "展开";
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent, #7c6cf6);
+    }
+
+    details.fold-card[open] summary::after {
+      content: "收起";
+    }
+
+    .fold-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.16));
+      font-size: 13.5px;
+      color: var(--text-muted, #656d76);
+      line-height: 1.65;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .cmd-chip {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.18));
+      background: var(--bg-surface, rgba(255, 255, 255, 0.55));
+      font-size: 13px;
+      color: var(--text-primary, #1f2328);
+    }
+
+    .cmd-chip code {
+      font-family: var(--font-mono, Consolas, monospace);
+      font-weight: 700;
+      color: var(--accent, #7c6cf6);
+      margin-right: 4px;
+    }
+
+    /* QQ 平台入口条 + 悬浮步骤提示 */
+    .qq-portal-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft, rgba(128, 128, 128, 0.06));
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.18));
+    }
+
+    .help-tip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      outline: none;
+    }
+
+    .help-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-muted, #656d76);
+      background: var(--bg-surface, rgba(255, 255, 255, 0.6));
+      border: 1px solid var(--border-strong, rgba(128, 128, 128, 0.35));
+      cursor: help;
+      user-select: none;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .help-tip-wrap:hover .help-circle,
+    .help-tip-wrap:focus-within .help-circle {
+      color: var(--accent, #7c6cf6);
+      border-color: var(--accent, #7c6cf6);
+      background: var(--accent-soft, rgba(124, 108, 246, 0.12));
+    }
+
+    .help-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: -12px;
+      width: min(370px, 84vw);
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--bg-surface, #ffffff);
+      color: var(--text-primary, #1f2328);
+      border: 1px solid var(--border-strong, rgba(128, 128, 128, 0.32));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .help-tip-wrap:hover .help-popover,
+    .help-tip-wrap:focus-within .help-popover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .help-popover-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary, #1f2328);
+      margin-bottom: 6px;
+    }
+
+    .help-steps {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted, #656d76);
+    }
+
+    .help-steps li + li {
+      margin-top: 5px;
+    }
+
+    /* 底部操作栏 */
+    .footer-card {
+      background: var(--bg-surface, rgba(255, 255, 255, 0.78));
+      border: 1px solid var(--border-hairline, rgba(128, 128, 128, 0.22));
+      border-radius: 12px;
+      padding: 13px 18px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono, Consolas, monospace); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 顶部状态与总开关 -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">AGY Notify · QQ 遥控与群消息推送</h1>
+          <div class="hero-sub">AI 做完任务、等你点允许或出错时，自动推送到 QQ 与飞书等工作群；连上 QQ 后可直接选项目、挑对话并遥控。</div>
+        </div>
+        <div class="status-row">
+          <span id="daemon-pill" class="pill"><span class="pill-dot"></span><span>插件未启动</span></span>
+          <span id="qq-pill" class="pill"><span class="pill-dot"></span><span>QQ 未启用</span></span>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-row" for="enabled">
+          <span class="setting-copy">
+            <span class="setting-label">启用消息推送与 QQ 遥控</span>
+            <span class="setting-desc">总开关关闭后，会暂停所有 QQ 交互消息和飞书、企微、钉钉等群通知。</span>
+          </span>
+          <input id="enabled" type="checkbox" switch role="switch" class="toggle-switch" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 3 分页导航 -->
+    <nav class="tab-bar" focusgroup="tablist nomemory" role="tablist" aria-label="插件设置分区">
+      <button type="button" role="tab" class="tab-btn" id="tab-qq" aria-selected="true" focusgroupstart data-panel="panel-qq">
+        <span>QQ 机器人</span>
+        <span id="tab-badge-qq" class="tab-badge">待配置</span>
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-rules" aria-selected="false" data-panel="panel-rules">
+        <span>消息与免打扰</span>
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-webhooks" aria-selected="false" data-panel="panel-webhooks">
+        <span>飞书与办公群</span>
+        <span id="tab-badge-wh" class="tab-badge">0 个已填</span>
+      </button>
+    </nav>
+
+    <!-- 分页 1：QQ 机器人 -->
+    <section id="panel-qq" class="tab-panel" role="tabpanel" aria-labelledby="tab-qq" tabindex="0">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">账号接入与在线状态</h2>
+            <div class="section-sub" id="qq-live-status">填好腾讯 QQ 开放平台获得的 AppID 与 AppSecret，打开开关即可随时双向对话。</div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-test-qq" class="sm" type="button">发送测试 QQ 消息</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-row" for="qqEnabled">
+            <span class="setting-copy">
+              <span class="setting-label">启用 QQ 机器人</span>
+              <span class="setting-desc">支持在手机 QQ 上直接聊天、切换项目与历史会话、发送图片视频文件、点允许或拒绝。</span>
+            </span>
+            <input id="qqEnabled" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+        </div>
+
+        <div class="qq-portal-bar">
+          <button id="btn-open-qq-platform" class="sm" type="button">去 QQ 开放平台申请机器人 ↗</button>
+          <span class="help-tip-wrap" tabindex="0" aria-label="查看 QQ 机器人申请教程">
+            <span class="help-circle" aria-hidden="true">?</span>
+            <div class="help-popover" role="tooltip">
+              <div class="help-popover-title">手把手申请 QQ 机器人教程</div>
+              <ol class="help-steps">
+                <li>点击左侧按钮打开 <strong>q.qq.com</strong>，用手机 QQ 扫码登录开发者后台。</li>
+                <li>在后台找到 <strong>机器人 → 创建机器人</strong>，填好机器人名字、简介并上传头像。</li>
+                <li>进入机器人的 <strong>开发设置</strong>，复制里面的 <strong>AppID</strong> 和 <strong>AppSecret</strong>。</li>
+                <li>把这两串编号填进下方输入框；如果只在自己 QQ 测试，记得在后台沙箱配置里加上你的 QQ 号。</li>
+                <li>最后点下方 <strong>一键生成 6 位配对码</strong>，在 QQ 里给机器人发 <span class="mono">/pair 配对码</span> 就连上了。</li>
+              </ol>
+            </div>
+          </span>
+          <span class="field-hint">还没注册过机器人？点左侧直达官方平台，鼠标悬停问号看步骤</span>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="qqAppId">机器人 AppID</label>
+            <input id="qqAppId" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="输入 QQ 机器人的 AppID" />
+          </div>
+          <div class="field">
+            <label class="lbl" for="qqAppSecret">机器人 AppSecret</label>
+            <div class="row">
+              <input id="qqAppSecret" type="password" autocomplete="off" placeholder="输入 AppSecret" />
+              <button id="btn-toggle-secret" class="sm" type="button">显示</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">安全配对与权限控制</h2>
+            <div class="section-sub">先用 6 位配对码绑定你的 QQ 号，避免陌生人给你的电脑发指令。</div>
+          </div>
+          <button id="btn-gen-pair" class="primary sm" type="button">一键生成 6 位配对码</button>
+        </div>
+
+        <div id="pairing-display" class="notice accent-box hidden">
+          <div class="row" style="flex-wrap:wrap;gap:14px;">
+            <span id="pairing-code-val" class="pair-code">000000</span>
+            <div>
+              <div style="font-weight:700;" id="pairing-hint">在 QQ 里给机器人发 /pair 000000 完成绑定</div>
+              <div class="field-hint" id="pairing-exp"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">已绑定的 QQ 账号</label>
+          <div id="paired-owners-list" class="stack"></div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-row" for="qqRequirePairing">
+            <span class="setting-copy">
+              <span class="setting-label">开启 6 位配对码保护（推荐）</span>
+              <span class="setting-desc">只有完成配对的 QQ 号能收到通知和遥控电脑，其他账号消息会自动拦截。</span>
+            </span>
+            <input id="qqRequirePairing" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+          <label class="setting-row" for="qqAllowGroupAt">
+            <span class="setting-copy">
+              <span class="setting-label">允许在 QQ 群里 @机器人 回复</span>
+              <span class="setting-desc">默认仅私聊可用；开启后可在已配对的群里通过 @机器人 操控。</span>
+            </span>
+            <input id="qqAllowGroupAt" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+        </div>
+
+        <details class="fold-card">
+          <summary>QQ 常用玩法与「/」快捷指令速查</summary>
+          <div class="fold-body">
+            <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <span>选列表只需直接回数字（如 <strong>1</strong> 或 <strong>2</strong>），也支持 <strong>p2</strong> 切项目、长按引用精准回原对话、直接发图或文件。</span>
+              <button id="btn-copy-qq-cmds" class="sm" type="button">复制 9 条官方指令清单</button>
+            </div>
+            <div class="cmd-grid">
+              <div class="cmd-chip"><code>/chat</code> 开新对话并直接聊天</div>
+              <div class="cmd-chip"><code>/projects</code> 列出普通对话与全部项目</div>
+              <div class="cmd-chip"><code>/sessions</code> 按分组查看并数字选历史对话</div>
+              <div class="cmd-chip"><code>/use 2</code> 切进第 2 条或取消锁定</div>
+              <div class="cmd-chip"><code>/allow</code> 一键允许等待确认的操作</div>
+              <div class="cmd-chip"><code>/deny</code> 拒绝或取消当前确认</div>
+              <div class="cmd-chip"><code>/exit</code> 退出聊天回到安静通知模式</div>
+              <div class="cmd-chip"><code>/status</code> 查看连接状态与当前会话</div>
+            </div>
+            <div class="field-hint" style="margin-top:10px;">
+              如果手机 QQ 打「/」没弹出命令菜单：请到 <strong>q.qq.com → 开发设置 / 功能配置 → 指令配置</strong> 里添加上面 9 条指令并保存发布，并在沙箱配置里加上你的 QQ 号后重新打开聊天框。
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 分页 2：消息与免打扰 -->
+    <section id="panel-rules" class="tab-panel" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">触发提醒的场景</h2>
+            <div class="section-sub">选好哪些情况需要立刻发消息到你手机上。</div>
+          </div>
+        </div>
+
+        <div class="scene-grid">
+          <label class="scene-card" for="ev-task_done">
+            <input id="ev-task_done" type="checkbox" class="scene-check" />
+            <span class="setting-copy">
+              <span class="setting-label">任务完成</span>
+              <span class="setting-desc">AI 完成整轮工作并停下来时</span>
+            </span>
+          </label>
+          <label class="scene-card" for="ev-approval_requested">
+            <input id="ev-approval_requested" type="checkbox" class="scene-check" />
+            <span class="setting-copy">
+              <span class="setting-label">等待确认或审批</span>
+              <span class="setting-desc">需要你点“允许 / 拒绝”时</span>
+            </span>
+          </label>
+          <label class="scene-card" for="ev-question_requested">
+            <input id="ev-question_requested" type="checkbox" class="scene-check" />
+            <span class="setting-copy">
+              <span class="setting-label">AI 向你提问</span>
+              <span class="setting-desc">任务中途向你发问等你答复时</span>
+            </span>
+          </label>
+          <label class="scene-card" for="ev-error">
+            <input id="ev-error" type="checkbox" class="scene-check" />
+            <span class="setting-copy">
+              <span class="setting-label">运行遇到错误</span>
+              <span class="setting-desc">执行异常中断或报错停下时</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-row" for="notifyBackgroundOnly">
+            <span class="setting-copy">
+              <span class="setting-label">仅在 Antigravity 切到后台时推送</span>
+              <span class="setting-desc">正在电脑前盯着 Antigravity 窗口干活时不打扰你；切到其他软件或离开电脑后才发手机消息。</span>
+            </span>
+            <input id="notifyBackgroundOnly" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+          <label class="setting-row" for="notifySubagents">
+            <span class="setting-copy">
+              <span class="setting-label">后台小助手（子代理）完成时也提醒</span>
+              <span class="setting-desc">默认只推送主对话结果；如不希望收到后台临时子任务的通知，请保持关闭。</span>
+            </span>
+            <input id="notifySubagents" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="dndStart">免打扰开始时间</label>
+            <input id="dndStart" type="time" />
+            <span class="field-hint">留空表示全天不限制</span>
+          </div>
+          <div class="field">
+            <label class="lbl" for="dndEnd">免打扰结束时间（支持跨夜）</label>
+            <div class="row">
+              <input id="dndEnd" type="time" />
+              <button id="btn-dnd-night" class="sm" type="button">23:00-08:00</button>
+              <button id="btn-dnd-clear" class="sm" type="button">清空</button>
+            </div>
+            <span class="field-hint">例如设置 23:00 到 08:00，夜间暂停推送</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">通知文案模板与预览</h2>
+            <div class="section-sub">挑选顺眼的推送风格，或者自己调整通知标题和正文内容。</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="tplPreset">消息模板样式</label>
+          <select id="tplPreset">
+            <option value="clean">清爽中文卡片（推荐 · 干练无杂词）</option>
+            <option value="minimal">极简一句话（只看核心结果）</option>
+            <option value="detailed">详细进度卡（带图标与时间戳）</option>
+            <option value="custom">自定义模板（自由修改标题与正文）</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-row" for="includeSession">
+            <span class="setting-copy">
+              <span class="setting-label">消息里带上对话名称</span>
+              <span class="setting-desc">一眼认出是哪个项目或历史窗口完成</span>
+            </span>
+            <input id="includeSession" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+          <label class="setting-row" for="includeDuration">
+            <span class="setting-copy">
+              <span class="setting-label">消息里带上运行耗时</span>
+              <span class="setting-desc">显示这一轮工作一共跑了多少秒/分钟</span>
+            </span>
+            <input id="includeDuration" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+          <label class="setting-row" for="tplIncludeHint">
+            <span class="setting-copy">
+              <span class="setting-label">底部附带“怎么回复”小提示</span>
+              <span class="setting-desc">关掉后推送消息更短更干净，不显示长按引用引导</span>
+            </span>
+            <input id="tplIncludeHint" type="checkbox" switch role="switch" class="toggle-switch" />
+          </label>
+        </div>
+
+        <div id="tpl-custom-box" class="stack hidden">
+          <div class="field">
+            <label class="lbl" for="tplCustomTitle">自定义标题模板</label>
+            <input id="tplCustomTitle" type="text" placeholder="{状态图标} {状态} · {编号}" />
+          </div>
+          <div class="field">
+            <label class="lbl" for="tplCustomBody">自定义正文模板（变量为空时该行自动隐藏）</label>
+            <textarea id="tplCustomBody" rows="3"></textarea>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:6px;">
+            <span class="field-hint">点击插入变量：</span>
+            <button type="button" class="sm tpl-var-btn" data-var="{状态图标}">{状态图标}</button>
+            <button type="button" class="sm tpl-var-btn" data-var="{状态}">{状态}</button>
+            <button type="button" class="sm tpl-var-btn" data-var="{编号}">{编号}</button>
+            <button type="button" class="sm tpl-var-btn" data-var="{对话名}">{对话名}</button>
+            <button type="button" class="sm tpl-var-btn" data-var="{摘要}">{摘要}</button>
+            <button type="button" class="sm tpl-var-btn" data-var="{耗时}">{耗时}</button>
+            <button type="button" class="sm tpl-var-btn" data-var="{时间}">{时间}</button>
+          </div>
+        </div>
+
+        <div class="chat-preview">
+          <div class="chat-preview-label">发到手机上的实际效果预览</div>
+          <pre id="tpl-preview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分页 3：飞书与办公群 -->
+    <section id="panel-webhooks" class="tab-panel" role="tabpanel" aria-labelledby="tab-webhooks" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">飞书、企业微信、钉钉等群消息推送</h2>
+            <div class="section-sub">填写群机器人的推送地址后，任务完成、等审批或出错会自动往工作群发消息。</div>
+          </div>
+          <button id="btn-test-notify" class="sm" type="button">发送测试群通知</button>
+        </div>
+
+        <div class="notice">
+          提示：飞书和各办公软件仅保持“单向推送通知”功能，无法在群里反向操控对话；需要双向对话、选项目和审批遥控请用「QQ 机器人」分页。
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="wh-feishu">飞书群机器人地址</label>
+            <input id="wh-feishu" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="粘贴飞书群机器人 Webhook 地址" />
+          </div>
+          <div class="field">
+            <label class="lbl" for="wh-wecom">企业微信群机器人地址</label>
+            <input id="wh-wecom" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="粘贴企业微信群机器人 Webhook 地址" />
+          </div>
+          <div class="field">
+            <label class="lbl" for="wh-dingtalk">钉钉群机器人地址</label>
+            <input id="wh-dingtalk" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="粘贴钉钉群机器人 Webhook 地址" />
+          </div>
+        </div>
+
+        <details class="fold-card">
+          <summary>更多渠道（Slack / Discord / 自定义回调地址）</summary>
+          <div class="fold-body">
+            <div class="grid">
+              <div class="field">
+                <label class="lbl" for="wh-slack">Slack 地址</label>
+                <input id="wh-slack" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="粘贴 Slack Incoming Webhook 地址" />
+              </div>
+              <div class="field">
+                <label class="lbl" for="wh-discord">Discord 地址</label>
+                <input id="wh-discord" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="粘贴 Discord Webhook 地址" />
+              </div>
+              <div class="field">
+                <label class="lbl" for="wh-custom">自定义 JSON 回调地址</label>
+                <input id="wh-custom" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="粘贴任意接收 JSON POST 的回调地址" />
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 底部保存与重置栏 -->
+    <footer class="footer-card">
+      <div id="reset-confirm-box" class="notice warn-box hidden" style="margin-bottom:12px;">
+        <div>确定要把所有设置恢复为出厂默认值吗？（已配对的 QQ 绑定信息和群推送地址都会清空）</div>
+        <div class="btn-group" style="margin-top:10px;">
+          <button id="btn-confirm-reset" class="danger sm" type="button">确定恢复默认</button>
+          <button id="btn-cancel-reset" class="sm" type="button">取消</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-reset" type="button">恢复默认设置</button>
+        <div class="btn-group">
+          <span id="save-hint" class="field-hint"></span>
+          <button id="btn-save" class="primary" type="button">保存设置</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const DAEMON_BASE = 'http://127.0.0.1:12490';
+      const EVENT_KEYS = ['task_done', 'approval_requested', 'error', 'question_requested'];
+
+      const DEFAULT_SETTINGS = {
+        enabled: true,
+        events: ['task_done', 'approval_requested', 'question_requested', 'error'],
+        notifyBackgroundOnly: false,
+        notifySubagents: false,
+        dnd: { start: '', end: '' },
+        qq: {
+          enabled: false,
+          appId: '',
+          appSecret: '',
+          allowGroupAt: false,
+          c2cAllow: [],
+          groupAllow: [],
+          requirePairing: true,
+          pairedOwners: [],
+          pendingPairing: null,
+          autoReplyConfirmWords: ['允许', '同意', '通过', '确认', '继续', 'allow', 'approve', 'yes', 'ok', 'y'],
+          autoDenyConfirmWords: ['拒绝', '取消', '不要', '停止', 'deny', 'reject', 'no', 'cancel', 'stop', 'n'],
+        },
+        webhooks: {
+          timeoutMs: 6000,
+          feishu: '',
+          wecom: '',
+          dingtalk: '',
+          slack: '',
+          discord: '',
+          custom: '',
+        },
+        includeSession: true,
+        includeDuration: true,
+        notificationTemplate: {
+          preset: 'clean',
+          customTitle: '{状态图标} {状态} · {编号}',
+          customBody: '会话名称：{对话名}\n摘要：{摘要}\n耗时：{耗时}',
+          includeActionHint: true,
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let state = structuredClone(DEFAULT_SETTINGS);
+      let daemonRunning = false;
+      let daemonQqStatus = null;
+
+      function notifyResize() {
+        try { window.AGYPluginSettings?.resize?.(); } catch {}
+      }
+
+      function toast(msg, tone = 'info') {
+        try {
+          if (window.AGYPluginSettings?.toast) {
+            window.AGYPluginSettings.toast(msg, tone);
+            return;
+          }
+        } catch {}
+        $('save-hint').textContent = msg;
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function mergeSettings(raw) {
+        const s = deepClone(DEFAULT_SETTINGS);
+        if (!raw || typeof raw !== 'object') return s;
+        if (typeof raw.enabled === 'boolean') s.enabled = raw.enabled;
+        if (Array.isArray(raw.events)) s.events = raw.events.slice();
+        if (typeof raw.notifyBackgroundOnly === 'boolean') s.notifyBackgroundOnly = raw.notifyBackgroundOnly;
+        if (typeof raw.notifySubagents === 'boolean') s.notifySubagents = raw.notifySubagents;
+        if (raw.dnd && typeof raw.dnd === 'object') {
+          s.dnd.start = raw.dnd.start || '';
+          s.dnd.end = raw.dnd.end || '';
+        }
+        if (raw.qq && typeof raw.qq === 'object') {
+          Object.assign(s.qq, raw.qq);
+          if (!Array.isArray(s.qq.pairedOwners)) s.qq.pairedOwners = [];
+        }
+        if (raw.webhooks && typeof raw.webhooks === 'object') {
+          Object.assign(s.webhooks, raw.webhooks);
+        }
+        if (typeof raw.includeSession === 'boolean') s.includeSession = raw.includeSession;
+        if (typeof raw.includeDuration === 'boolean') s.includeDuration = raw.includeDuration;
+        if (raw.notificationTemplate && typeof raw.notificationTemplate === 'object') {
+          const t = raw.notificationTemplate;
+          if (['clean', 'minimal', 'detailed', 'custom'].includes(t.preset)) s.notificationTemplate.preset = t.preset;
+          if (typeof t.customTitle === 'string' && t.customTitle.trim()) s.notificationTemplate.customTitle = t.customTitle;
+          if (typeof t.customBody === 'string' && t.customBody.trim()) s.notificationTemplate.customBody = t.customBody;
+          if (typeof t.includeActionHint === 'boolean') s.notificationTemplate.includeActionHint = t.includeActionHint;
+        }
+        return s;
+      }
+
+      // --- 分页切换（支持键盘左右方向键与无障碍选中态） ---
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function selectTab(targetTab, { focusTab = false } = {}) {
+        const panelId = targetTab.getAttribute('data-panel');
+        for (const tab of tabs) {
+          const active = tab === targetTab;
+          tab.setAttribute('aria-selected', String(active));
+          tab.toggleAttribute('focusgroupstart', active);
+        }
+        for (const panel of panels) {
+          const active = panel.id === panelId;
+          panel.hidden = !active;
+          if (active) panel.setAttribute('tabindex', '0');
+          else panel.removeAttribute('tabindex');
+        }
+        if (focusTab) targetTab.focus();
+        notifyResize();
+      }
+
+      for (let i = 0; i < tabs.length; i += 1) {
+        tabs[i].addEventListener('click', () => selectTab(tabs[i]));
+        tabs[i].addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            selectTab(tabs[(i + 1) % tabs.length], { focusTab: true });
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            selectTab(tabs[(i - 1 + tabs.length) % tabs.length], { focusTab: true });
+          }
+        });
+      }
+
+      function setPill(el, text, tone = '') {
+        if (!el) return;
+        el.className = tone ? `pill ${tone}` : 'pill';
+        const spans = el.querySelectorAll('span');
+        if (spans.length >= 2) spans[1].textContent = text;
+        else el.textContent = text;
+      }
+
+      function renderPairedOwners() {
+        const box = $('paired-owners-list');
+        const owners = Array.isArray(state.qq.pairedOwners) ? state.qq.pairedOwners : [];
+        box.innerHTML = '';
+        if (owners.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'notice';
+          empty.textContent = '还没有绑定的 QQ 号，先点击右上方「一键生成 6 位配对码」，再到 QQ 里发 /pair 配对码。';
+          box.appendChild(empty);
+          notifyResize();
+          return;
+        }
+        for (let i = 0; i < owners.length; i += 1) {
+          const entry = owners[i];
+          const openid = typeof entry === 'string' ? entry : (entry?.openid || '');
+          const scope = typeof entry === 'object' && entry?.scope === 'group' ? 'QQ 群' : '私聊';
+          const label = typeof entry === 'object' && entry?.label ? `${entry.label} · ` : '';
+
+          const row = document.createElement('div');
+          row.className = 'list-item';
+
+          const meta = document.createElement('div');
+          meta.className = 'list-meta';
+          const title = document.createElement('strong');
+          title.className = 'mono';
+          title.textContent = openid || '未知账号';
+          const sub = document.createElement('small');
+          sub.textContent = `${label}来源：${scope}`;
+          meta.appendChild(title);
+          meta.appendChild(sub);
+
+          const unbindBtn = document.createElement('button');
+          unbindBtn.type = 'button';
+          unbindBtn.className = 'sm danger';
+          unbindBtn.textContent = '解绑';
+          unbindBtn.addEventListener('click', async () => {
+            state.qq.pairedOwners.splice(i, 1);
+            renderPairedOwners();
+            updateStatusPills();
+            await persistSettings({ silent: true, preserveLocalPairedOwners: true });
+            toast('已解绑该 QQ 账号', 'ok');
+          });
+
+          row.appendChild(meta);
+          row.appendChild(unbindBtn);
+          box.appendChild(row);
+        }
+        notifyResize();
+      }
+
+      function renderPairingBanner() {
+        const p = state.qq.pendingPairing;
+        const disp = $('pairing-display');
+        if (!p || !p.code || (p.expiresAt && Date.now() > Number(p.expiresAt))) {
+          disp.classList.add('hidden');
+          notifyResize();
+          return;
+        }
+        disp.classList.remove('hidden');
+        $('pairing-code-val').textContent = p.code;
+        $('pairing-hint').textContent = `在 QQ 里给机器人发 /pair ${p.code} 完成绑定`;
+        const remainMin = Math.max(1, Math.ceil((Number(p.expiresAt) - Date.now()) / 60000));
+        $('pairing-exp').textContent = `有效期还剩约 ${remainMin} 分钟`;
+        notifyResize();
+      }
+
+      function updateStatusPills() {
+        const pill = $('daemon-pill');
+        if (daemonRunning) setPill(pill, '插件运行中', 'ok');
+        else setPill(pill, '插件未启动', '');
+
+        const qp = $('qq-pill');
+        const qqTabBadge = $('tab-badge-qq');
+        const qStatusEl = $('qq-live-status');
+        if (state.qq.enabled && state.qq.appId && state.qq.appSecret) {
+          const conn = daemonQqStatus?.connectionState || '';
+          const lastErr = daemonQqStatus?.lastError || '';
+          if (daemonRunning && conn === 'connected') {
+            const label = state.qq.pairedOwners.length > 0 ? `QQ 在线 · ${state.qq.pairedOwners.length} 个绑定` : 'QQ 在线 · 待配对';
+            setPill(qp, label, 'ok');
+            if (qqTabBadge) qqTabBadge.textContent = '在线';
+            const pushInfo = daemonQqStatus?.lastPushResult?.results?.[0];
+            if (qStatusEl) {
+              if (pushInfo && !pushInfo.ok && pushInfo.error) {
+                qStatusEl.textContent = `QQ 网关在线，但最近一次推送失败：${pushInfo.error}`;
+              } else if (pushInfo && pushInfo.ok) {
+                qStatusEl.textContent = `QQ 网关已在线 ✅ 最近一次推送成功（${pushInfo.method || 'ok'}）`;
+              } else {
+                qStatusEl.textContent = 'QQ 网关已在线连接 ✅ 可以直接在 QQ 发消息或 /pair 配对了。';
+              }
+            }
+          } else if (daemonRunning && (conn === 'connecting' || conn === 'resuming')) {
+            setPill(qp, '正在连接 QQ...', 'warn');
+            if (qqTabBadge) qqTabBadge.textContent = '连接中';
+            if (qStatusEl) qStatusEl.textContent = '正在连接腾讯 QQ 机器人网关，通常 2~5 秒内就绪...';
+          } else if (daemonRunning && lastErr) {
+            setPill(qp, 'QQ 连接异常', 'warn');
+            if (qqTabBadge) qqTabBadge.textContent = '异常';
+            if (qStatusEl) qStatusEl.textContent = `连接出错：${lastErr}`;
+          } else if (daemonRunning) {
+            setPill(qp, state.qq.pairedOwners.length > 0 ? `已配置 · ${state.qq.pairedOwners.length} 个绑定` : '等待连网中', 'ok');
+            if (qqTabBadge) qqTabBadge.textContent = '准备中';
+            if (qStatusEl) qStatusEl.textContent = '已保存参数，后台正在同步并连接 QQ 网关...';
+          } else {
+            setPill(qp, '已开启（启动插件后连接）', 'warn');
+            if (qqTabBadge) qqTabBadge.textContent = '已开启';
+            if (qStatusEl) qStatusEl.textContent = '参数已保存，启动插件后会自动连接 QQ 机器人。';
+          }
+        } else if (state.qq.enabled) {
+          setPill(qp, '缺少 AppID/Secret', 'warn');
+          if (qqTabBadge) qqTabBadge.textContent = '未填完';
+          if (qStatusEl) qStatusEl.textContent = '已打开开关，但还没有填写 AppID 或 AppSecret。';
+        } else if (state.qq.appId && state.qq.appSecret) {
+          setPill(qp, '参数已填 · 未勾启用', 'warn');
+          if (qqTabBadge) qqTabBadge.textContent = '未启用';
+          if (qStatusEl) qStatusEl.textContent = '提示：你已填好 AppID/Secret，请打开下方“启用 QQ 机器人”开关并保存！';
+        } else {
+          setPill(qp, 'QQ 未启用', '');
+          if (qqTabBadge) qqTabBadge.textContent = '待配置';
+          if (qStatusEl) qStatusEl.textContent = '填好腾讯 QQ 开放平台获得的 AppID 与 AppSecret，打开开关即可随时双向对话。';
+        }
+
+        const wh = state.webhooks || {};
+        const whCount = ['feishu', 'wecom', 'dingtalk', 'slack', 'discord', 'custom'].filter((k) => Boolean(wh[k])).length;
+        const whBadge = $('tab-badge-wh');
+        if (whBadge) whBadge.textContent = whCount > 0 ? `${whCount} 个已填` : '未配置';
+      }
+
+      const TEMPLATE_PRESETS_UI = {
+        clean: {
+          title: '{状态图标} {状态} · {编号}',
+          body: '会话名称：{对话名}\n摘要：{摘要}\n耗时：{耗时}',
+          footer: '直接回复可继续；长按引用本条可精准回原对话',
+        },
+        minimal: {
+          title: '{状态图标} {状态} · {编号}',
+          body: '会话名称：{对话名} · {耗时}\n{摘要}',
+          footer: '直接回复可继续',
+        },
+        detailed: {
+          title: '{状态图标} {状态}（{编号}）',
+          body: '📌 会话名称：{对话名}\n📝 结果：{摘要}\n⏱️ 耗时：{耗时}\n🕒 时间：{时间}',
+          footer: '👉 直接发字可继续｜长按引用回原对话｜发 /help 看全部指令',
+        },
+      };
+
+      function renderTemplatePreview() {
+        const preset = $('tplPreset')?.value || 'clean';
+        const customBox = $('tpl-custom-box');
+        if (customBox) customBox.classList.toggle('hidden', preset !== 'custom');
+
+        const includeSess = $('includeSession')?.checked !== false;
+        const includeDur = $('includeDuration')?.checked !== false;
+        const includeHint = $('tplIncludeHint')?.checked !== false;
+
+        const vars = {
+          状态图标: '✅',
+          状态: '任务已完成',
+          编号: '#A2',
+          对话名: includeSess ? '优化 QQ 机器人通知模板' : '',
+          摘要: '已完成 4 套中文通知模板与预览效果，全部变量均可自由增减。',
+          耗时: includeDur ? '2分18秒' : '',
+          时间: '23:25',
+        };
+
+        const renderTpl = (tpl) => String(tpl || '').split(/\r?\n/).reduce((acc, rawLine) => {
+          let skip = false;
+          let line = rawLine.replace(/\{(状态图标|状态|编号|对话名|摘要|耗时|时间)\}/g, (_m, k) => {
+            const v = vars[k] || '';
+            if (!v && ['对话名', '摘要', '耗时', '时间'].includes(k) && /^\s*(?:[📌📝⏱️🕒]?\s*)?(?:会话名称|会话|对话|摘要|结果|耗时|时间)\s*[:：]/.test(rawLine)) {
+              skip = true;
+            }
+            return v;
+          });
+          if (skip) return acc;
+          line = line.replace(/[·•｜|]\s*(?=$)/g, '').replace(/^\s*[·•｜|]\s*/g, '').replace(/\(\s*\)|（\s*）/g, '').trim();
+          if (line) acc.push(line);
+          return acc;
+        }, []).join('\n');
+
+        const base = TEMPLATE_PRESETS_UI[preset] || TEMPLATE_PRESETS_UI.clean;
+        const tTpl = preset === 'custom' ? ($('tplCustomTitle')?.value || TEMPLATE_PRESETS_UI.clean.title) : base.title;
+        const bTpl = preset === 'custom' ? ($('tplCustomBody')?.value || TEMPLATE_PRESETS_UI.clean.body) : base.body;
+        const title = renderTpl(tTpl);
+        const body = renderTpl(bTpl);
+        const out = includeHint ? `${title}\n${body}\n——\n${base.footer}` : `${title}\n${body}`;
+        if ($('tpl-preview')) $('tpl-preview').textContent = out;
+        notifyResize();
+      }
+
+      function syncUiFromState() {
+        $('enabled').checked = Boolean(state.enabled);
+
+        for (const ev of EVENT_KEYS) {
+          $(`ev-${ev}`).checked = state.events.includes(ev);
+        }
+        $('notifyBackgroundOnly').checked = Boolean(state.notifyBackgroundOnly);
+        $('notifySubagents').checked = Boolean(state.notifySubagents);
+        $('dndStart').value = state.dnd.start || '';
+        $('dndEnd').value = state.dnd.end || '';
+        $('includeSession').checked = Boolean(state.includeSession);
+        $('includeDuration').checked = Boolean(state.includeDuration);
+        const tpl = state.notificationTemplate || DEFAULT_SETTINGS.notificationTemplate;
+        $('tplPreset').value = tpl.preset || 'clean';
+        $('tplCustomTitle').value = tpl.customTitle || DEFAULT_SETTINGS.notificationTemplate.customTitle;
+        $('tplCustomBody').value = tpl.customBody || DEFAULT_SETTINGS.notificationTemplate.customBody;
+        $('tplIncludeHint').checked = tpl.includeActionHint !== false;
+        renderTemplatePreview();
+
+        $('qqEnabled').checked = Boolean(state.qq.enabled);
+        $('qqAppId').value = state.qq.appId || '';
+        $('qqAppSecret').value = state.qq.appSecret || '';
+        $('qqAllowGroupAt').checked = Boolean(state.qq.allowGroupAt);
+        $('qqRequirePairing').checked = Boolean(state.qq.requirePairing);
+        renderPairingBanner();
+        renderPairedOwners();
+
+        $('wh-feishu').value = state.webhooks.feishu || '';
+        $('wh-wecom').value = state.webhooks.wecom || '';
+        $('wh-dingtalk').value = state.webhooks.dingtalk || '';
+        $('wh-slack').value = state.webhooks.slack || '';
+        $('wh-discord').value = state.webhooks.discord || '';
+        $('wh-custom').value = state.webhooks.custom || '';
+
+        updateStatusPills();
+        notifyResize();
+      }
+
+      function readUiIntoState() {
+        state.enabled = $('enabled').checked;
+        state.events = EVENT_KEYS.filter((ev) => $(`ev-${ev}`).checked);
+        state.notifyBackgroundOnly = $('notifyBackgroundOnly').checked;
+        state.notifySubagents = $('notifySubagents').checked;
+        state.dnd.start = ($('dndStart').value || '').trim();
+        state.dnd.end = ($('dndEnd').value || '').trim();
+        state.includeSession = $('includeSession').checked;
+        state.includeDuration = $('includeDuration').checked;
+        state.notificationTemplate = {
+          preset: $('tplPreset').value || 'clean',
+          customTitle: ($('tplCustomTitle').value || '').trim() || DEFAULT_SETTINGS.notificationTemplate.customTitle,
+          customBody: ($('tplCustomBody').value || '').trim() || DEFAULT_SETTINGS.notificationTemplate.customBody,
+          includeActionHint: $('tplIncludeHint').checked,
+        };
+
+        state.qq.enabled = $('qqEnabled').checked;
+        state.qq.appId = ($('qqAppId').value || '').trim();
+        state.qq.appSecret = ($('qqAppSecret').value || '').trim();
+        state.qq.allowGroupAt = $('qqAllowGroupAt').checked;
+        state.qq.requirePairing = $('qqRequirePairing').checked;
+
+        state.webhooks.feishu = ($('wh-feishu').value || '').trim();
+        state.webhooks.wecom = ($('wh-wecom').value || '').trim();
+        state.webhooks.dingtalk = ($('wh-dingtalk').value || '').trim();
+        state.webhooks.slack = ($('wh-slack').value || '').trim();
+        state.webhooks.discord = ($('wh-discord').value || '').trim();
+        state.webhooks.custom = ($('wh-custom').value || '').trim();
+
+        state._updatedAt = Date.now();
+        updateStatusPills();
+      }
+
+      async function persistSettings(opts = {}) {
+        readUiIntoState();
+        if (daemonRunning && !opts.preserveLocalPairedOwners && !opts.skipQqMerge) {
+          try {
+            const qRes = await fetch(`${DAEMON_BASE}/api/qq/status`);
+            if (qRes.ok) {
+              const qData = await qRes.json();
+              if (Array.isArray(qData?.pairedOwners) && qData.pairedOwners.length > 0) {
+                const seen = new Set((state.qq.pairedOwners || []).map((o) => (typeof o === 'string' ? o : o?.openid)).filter(Boolean));
+                const merged = [...(state.qq.pairedOwners || [])];
+                for (const item of qData.pairedOwners) {
+                  const oid = typeof item === 'string' ? item : item?.openid;
+                  if (oid && !seen.has(oid)) {
+                    seen.add(oid);
+                    merged.push(item);
+                  }
+                }
+                state.qq.pairedOwners = merged;
+                renderPairedOwners();
+                if (!opts.keepPendingPairing && qData.pendingPairing === null) {
+                  state.qq.pendingPairing = null;
+                  renderPairingBanner();
+                }
+                updateStatusPills();
+              }
+            }
+          } catch {}
+        }
+        try {
+          if (window.AGYPluginSettings?.save) {
+            await window.AGYPluginSettings.save(state, {
+              restartIfRunning: false,
+              silent: Boolean(opts.silent),
+            });
+          }
+          if (!opts.silent) toast('设置已保存并立即生效', 'ok');
+        } catch (err) {
+          toast(`保存失败：${err?.message || err}`, 'error');
+        }
+      }
+
+      async function refreshQqStatus() {
+        if (!daemonRunning) return;
+        try {
+          const qRes = await fetch(`${DAEMON_BASE}/api/qq/status`);
+          if (qRes.ok) {
+            const qData = await qRes.json();
+            daemonQqStatus = qData || null;
+            if (Array.isArray(qData?.pairedOwners)) {
+              state.qq.pairedOwners = qData.pairedOwners;
+              renderPairedOwners();
+            }
+            if (qData?.pendingPairing !== undefined) {
+              state.qq.pendingPairing = qData.pendingPairing;
+              renderPairingBanner();
+            }
+            updateStatusPills();
+            notifyResize();
+          }
+        } catch {}
+      }
+
+      async function probeDaemon() {
+        try {
+          const res = await fetch(`${DAEMON_BASE}/health`);
+          if (res.ok) {
+            daemonRunning = true;
+            await refreshQqStatus();
+          } else {
+            daemonRunning = false;
+          }
+        } catch {
+          daemonRunning = false;
+        }
+        updateStatusPills();
+      }
+
+      // --- 事件绑定 ---
+      $('btn-dnd-night').addEventListener('click', () => {
+        $('dndStart').value = '23:00';
+        $('dndEnd').value = '08:00';
+      });
+      $('btn-dnd-clear').addEventListener('click', () => {
+        $('dndStart').value = '';
+        $('dndEnd').value = '';
+      });
+
+      for (const elId of ['tplPreset', 'tplIncludeHint', 'includeSession', 'includeDuration', 'tplCustomTitle', 'tplCustomBody']) {
+        const el = $(elId);
+        if (el) {
+          el.addEventListener('change', renderTemplatePreview);
+          el.addEventListener('input', renderTemplatePreview);
+        }
+      }
+      let lastFocusedTplField = 'tplCustomBody';
+      $('tplCustomTitle').addEventListener('focus', () => { lastFocusedTplField = 'tplCustomTitle'; });
+      $('tplCustomBody').addEventListener('focus', () => { lastFocusedTplField = 'tplCustomBody'; });
+      for (const btn of document.querySelectorAll('.tpl-var-btn')) {
+        btn.addEventListener('click', () => {
+          const token = btn.getAttribute('data-var') || '';
+          const field = $(lastFocusedTplField) || $('tplCustomBody');
+          const start = field.selectionStart ?? field.value.length;
+          const end = field.selectionEnd ?? field.value.length;
+          field.value = field.value.slice(0, start) + token + field.value.slice(end);
+          field.focus();
+          field.selectionStart = field.selectionEnd = start + token.length;
+          renderTemplatePreview();
+        });
+      }
+
+      for (const whId of ['wh-feishu', 'wh-wecom', 'wh-dingtalk', 'wh-slack', 'wh-discord', 'wh-custom']) {
+        $(whId).addEventListener('input', () => {
+          readUiIntoState();
+        });
+      }
+
+      for (const det of document.querySelectorAll('details.fold-card')) {
+        det.addEventListener('toggle', () => notifyResize());
+      }
+
+      $('btn-open-qq-platform').addEventListener('click', () => {
+        const portalUrl = 'https://q.qq.com/';
+        try {
+          if (window.AGYPluginSettings?.openExternalUrl) {
+            window.AGYPluginSettings.openExternalUrl(portalUrl);
+            return;
+          }
+        } catch {}
+        try {
+          window.open(portalUrl, '_blank', 'noopener,noreferrer');
+        } catch {}
+      });
+
+      $('btn-toggle-secret').addEventListener('click', () => {
+        const inp = $('qqAppSecret');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('btn-toggle-secret').textContent = show ? '隐藏' : '显示';
+      });
+
+      $('btn-test-qq').addEventListener('click', async () => {
+        readUiIntoState();
+        if (!state.qq.enabled || !state.qq.appId || !state.qq.appSecret) {
+          toast('请先填好 AppID / AppSecret 并开启 QQ 机器人开关', 'error');
+          return;
+        }
+        if ((state.qq.pairedOwners || []).length === 0 && (state.qq.c2cAllow || []).length === 0) {
+          toast('请先生成 6 位配对码并在 QQ 发 /pair 绑定账号，再测试推送', 'error');
+          return;
+        }
+        await persistSettings({ silent: true });
+        if (!daemonRunning) {
+          toast('当前插件未启动，请先在右上角启动插件后再点测试 QQ 消息', 'warn');
+          return;
+        }
+        try {
+          const res = await fetch(`${DAEMON_BASE}/api/test/notify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event: 'task_done', channel: 'qq' }),
+          });
+          const data = await res.json();
+          const qqList = data?.results?.qq || [];
+          const okCount = qqList.filter((x) => x.ok).length;
+          await refreshQqStatus();
+          if (okCount > 0) {
+            toast(`已成功向 ${okCount} 个 QQ 账号发送测试通知`, 'ok');
+          } else {
+            const firstErr = qqList[0]?.error || '请确认最近是否在 QQ 给机器人发过消息或检查后台日志';
+            toast(`QQ 推送未送达：${firstErr}`, 'error');
+          }
+        } catch (err) {
+          toast(`测试 QQ 发送失败：${err?.message || err}`, 'error');
+        }
+      });
+
+      $('btn-copy-qq-cmds').addEventListener('click', async () => {
+        const listText = [
+          '/help - 查看全部可用指令和帮助',
+          '/chat - 在 Conversations 下新建对话开聊（支持 /chat #P1 指定分组）',
+          '/projects - 把普通对话与全部项目放一起编号选择',
+          '/sessions - 先选普通对话/项目再挑历史会话（支持 /sessions #P1）',
+          '/use - 切换到指定编号或名称的会话（/use #S1）',
+          '/exit - 退出聊天模式恢复通知模式',
+          '/allow - 允许当前等待确认的操作',
+          '/deny - 拒绝当前等待确认的操作',
+          '/status - 查看连接和当前对话状态',
+        ].join('\n');
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(listText);
+            toast('已复制 9 条 QQ 指令清单，去 q.qq.com 的指令配置里照着添加就行', 'ok');
+            return;
+          }
+        } catch {}
+        toast('请直接在 QQ 开放平台“指令配置”中添加 /help /chat /projects /sessions /use /exit /allow /deny /status', 'info');
+      });
+
+      $('btn-gen-pair').addEventListener('click', async () => {
+        readUiIntoState();
+        if (!state.qq.appId || !state.qq.appSecret) {
+          toast('请先填写 QQ 机器人的 AppID 和 AppSecret，再生成配对码', 'error');
+          if (!state.qq.appId) $('qqAppId').focus();
+          else $('qqAppSecret').focus();
+          return;
+        }
+        let autoEnabled = false;
+        if (!$('qqEnabled').checked) {
+          $('qqEnabled').checked = true;
+          state.qq.enabled = true;
+          autoEnabled = true;
+        }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const now = Date.now();
+        const generated = { code, createdAt: now, expiresAt: now + 10 * 60 * 1000 };
+        state.qq.pendingPairing = generated;
+        renderPairingBanner();
+        await persistSettings({ silent: true, keepPendingPairing: true });
+        toast(
+          autoEnabled
+            ? `已自动开启 QQ 机器人并生成配对码 ${generated.code}，请等待状态变成“在线”后在 QQ 发 /pair ${generated.code}`
+            : `已生成配对码 ${generated.code}，请在 QQ 给机器人发送 /pair ${generated.code}`,
+          'ok',
+        );
+        if (daemonRunning) {
+          setTimeout(() => { refreshQqStatus(); }, 1500);
+          setTimeout(() => { refreshQqStatus(); }, 3500);
+        }
+      });
+
+      $('btn-test-notify').addEventListener('click', async () => {
+        readUiIntoState();
+        const wh = state.webhooks || {};
+        const hasWebhook = Boolean(wh.feishu || wh.wecom || wh.dingtalk || wh.slack || wh.discord || wh.custom);
+        if (!hasWebhook && !(state.qq.enabled && state.qq.appId && state.qq.appSecret)) {
+          toast('请先填写至少一个飞书 / 企微 / 钉钉等群机器人地址，或启用 QQ 机器人', 'warn');
+          return;
+        }
+
+        if (daemonRunning) {
+          await persistSettings({ silent: true });
+          try {
+            const res = await fetch(`${DAEMON_BASE}/api/test/notify`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ event: 'task_done', channel: 'webhooks' }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const list = data?.results?.webhooks || [];
+              const okCount = list.filter((x) => x.ok).length;
+              if (list.length === 0) {
+                toast('请先填入并保存至少一个群机器人推送地址', 'warn');
+              } else if (okCount > 0) {
+                toast(`已向 ${okCount}/${list.length} 个办公群机器人发送测试通知`, 'ok');
+              } else {
+                toast(`群机器人测试推送失败：${list[0]?.error || `HTTP ${list[0]?.status || ''}`}`, 'error');
+              }
+              return;
+            }
+          } catch {}
+        }
+
+        state._testRequest = {
+          type: 'notify',
+          event: 'task_done',
+          channel: 'webhooks',
+          requestedAt: Date.now(),
+        };
+        await persistSettings({ silent: true });
+        delete state._testRequest;
+        toast('已保存设置并写入测试通知请求（启动插件后会自动发出）', 'info');
+      });
+
+      $('btn-save').addEventListener('click', () => persistSettings({ silent: false }));
+
+      $('btn-reset').addEventListener('click', () => {
+        $('reset-confirm-box').classList.remove('hidden');
+        notifyResize();
+      });
+      $('btn-cancel-reset').addEventListener('click', () => {
+        $('reset-confirm-box').classList.add('hidden');
+        notifyResize();
+      });
+      $('btn-confirm-reset').addEventListener('click', async () => {
+        $('reset-confirm-box').classList.add('hidden');
+        state = deepClone(DEFAULT_SETTINGS);
+        syncUiFromState();
+        try {
+          if (window.AGYPluginSettings?.reset) {
+            await window.AGYPluginSettings.reset(state);
+          }
+          toast('已恢复全部默认设置', 'ok');
+        } catch (err) {
+          toast(`重置失败：${err?.message || err}`, 'error');
+        }
+      });
+
+      // --- AGY Dock 宿主桥接 ---
+      if (window.AGYPluginSettings?.onReady) {
+        window.AGYPluginSettings.onReady(({ settings, running }) => {
+          daemonRunning = Boolean(running);
+          state = mergeSettings(settings);
+          syncUiFromState();
+          probeDaemon();
+        });
+      } else {
+        syncUiFromState();
+        probeDaemon();
+      }
+
+      if (window.AGYPluginSettings?.onThemeChange) {
+        window.AGYPluginSettings.onThemeChange(() => {
+          notifyResize();
+        });
+      }
+
+      setInterval(() => {
+        if (daemonRunning) refreshQqStatus();
+      }, 3000);
+    })();
+  </script>
+</body>
+</html>

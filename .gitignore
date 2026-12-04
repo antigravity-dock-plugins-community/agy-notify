@@ -1,0 +1,12 @@
+node_modules/
+dist/
+settings.json
+router-state.json
+plugin.pid
+plugin.stop.json
+native-backup.json
+qq-inbox/
+user-sounds/
+*.tmp.*
+.DS_Store
+Thumbs.db
